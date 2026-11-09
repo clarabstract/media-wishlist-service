@@ -1,0 +1,62 @@
+format: https://github.com/clarabstract/spec-service/blob/v0.1/references/entity-spec-format.md
+entity: item
+description: >
+  A movie, show season or game someone wants, saved on the one
+  wishlist under a name that identifies it on its own. Its status
+  records how obtaining it is going.
+synonyms: [wishlist item, entry]
+identity:
+  same-when: >
+    Two items are the same when their {title} is exactly the same,
+    character for character, whatever their {kind} or {status}:
+    "Dune (2021)" is one item however many times it is added.
+  referred-to-as: >
+    By title: "Dune (2021)", "Shogun (2024) S01".
+  serves: [dedupe.unique-name]
+properties:
+  title:
+    meaning: >
+      the item's name, which identifies it on its own and is also
+      the search term scripts use
+    type: short-text
+    required: true
+    changeable: false
+    untrusted: true
+  kind:
+    type: one-of
+    values: [movie, show, game]
+    required: true
+    changeable: false
+  status:
+    type: lifecycles.status
+lifecycles:
+  status:
+    starts: new
+    states:
+      new: saved; nobody has started on it yet
+      searching: someone is looking for a way to obtain it
+      obtaining: it is being obtained
+      obtained: obtained; it stays that way until removed
+    transitions:
+      start-search:
+        from: [new, searching, obtaining]
+        to: searching
+        serves:
+          - status.mark
+          - integrations.script-processes-new-items
+      start-obtaining:
+        from: [new, searching, obtaining]
+        to: obtaining
+        serves:
+          - status.mark
+          - integrations.script-processes-new-items
+      obtain:
+        from: [new, searching, obtaining]
+        to: obtained
+        serves:
+          - status.mark
+          - integrations.script-processes-new-items
+    final: [obtained]
+    serves:
+      - status.obtained-final
+      - integrations.correct-final-item
