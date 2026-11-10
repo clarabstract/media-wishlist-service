@@ -1,4 +1,4 @@
-# format: https://github.com/clarabstract/spec-service/blob/v0.1/references/operation-spec-format.md
+# format: https://github.com/clarabstract/spec-service/blob/v0.2/references/operation-spec-format.md
 
 """
 Keeps the single wishlist of named movies, show seasons and games,
@@ -9,8 +9,8 @@ obtain any item.
 schema
   @spec(
     serves: [
-      "access.separate-roles"
-      "manage.both-clients"
+      "media-wishlist:requirements.access.separate-roles"
+      "media-wishlist:requirements.manage.both-clients"
     ]
   ) {
   query: Query
@@ -30,20 +30,20 @@ enum Role {
   SCRIPT
 }
 
-enum ItemKind @spec(path: "item.properties.kind") {
+enum ItemKind @spec(path: "entities.item.properties.kind") {
   MOVIE
   SHOW
   GAME
 }
 
-enum ItemStatus @spec(path: "item.lifecycles.status") {
+enum ItemStatus @spec(path: "entities.item.lifecycles.status") {
   NEW
   SEARCHING
   OBTAINING
   OBTAINED
 }
 
-type Item @spec(path: "item") {
+type Item @spec(path: "entities.item") {
   id: ID!
   title: String!
   kind: ItemKind!
@@ -68,11 +68,11 @@ type Query {
     @allow(roles: [CHAT, SCRIPT])
     @spec(
       serves: [
-        "manage.list"
-        "fetch.by-status"
-        "add.record-kind"
-        "integrations.add-from-chat"
-        "integrations.script-processes-new-items"
+        "media-wishlist:requirements.manage.list"
+        "media-wishlist:requirements.fetch.by-status"
+        "media-wishlist:requirements.add.record-kind"
+        "media-wishlist:requirements.integrations.add-from-chat"
+        "media-wishlist:requirements.integrations.script-processes-new-items"
       ]
     )
 }
@@ -87,14 +87,14 @@ type Mutation {
     @effect(kind: WRITE)
     @allow(roles: [CHAT])
     @spec(
-      creates: ["item"]
-      enforces: ["item.identity"]
+      creates: ["entities.item"]
+      enforces: ["entities.item.identity"]
       serves: [
-        "dedupe.unique-name"
-        "dedupe.report-existing"
-        "add.record-kind"
-        "status.mark"
-        "integrations.add-from-chat"
+        "media-wishlist:requirements.dedupe.unique-name"
+        "media-wishlist:requirements.dedupe.report-existing"
+        "media-wishlist:requirements.add.record-kind"
+        "media-wishlist:requirements.status.mark"
+        "media-wishlist:requirements.integrations.add-from-chat"
       ]
     )
 
@@ -106,11 +106,11 @@ type Mutation {
     @effect(kind: DESTRUCTIVE)
     @allow(roles: [CHAT])
     @spec(
-      removes: ["item"]
+      removes: ["entities.item"]
       serves: [
-        "manage.remove"
-        "dedupe.unique-name"
-        "integrations.correct-final-item"
+        "media-wishlist:requirements.manage.remove"
+        "media-wishlist:requirements.dedupe.unique-name"
+        "media-wishlist:requirements.integrations.correct-final-item"
       ]
     )
 
@@ -121,10 +121,12 @@ type Mutation {
     @effect(kind: WRITE, idempotent: true)
     @allow(roles: [SCRIPT])
     @spec(
-      performs: ["item.lifecycles.status.transitions.start-search"]
+      performs: [
+        "entities.item.lifecycles.status.transitions.start-search"
+      ]
       serves: [
-        "status.mark"
-        "integrations.script-processes-new-items"
+        "media-wishlist:requirements.status.mark"
+        "media-wishlist:requirements.integrations.script-processes-new-items"
       ]
     )
 
@@ -136,11 +138,11 @@ type Mutation {
     @allow(roles: [SCRIPT])
     @spec(
       performs: [
-        "item.lifecycles.status.transitions.start-obtaining"
+        "entities.item.lifecycles.status.transitions.start-obtaining"
       ]
       serves: [
-        "status.mark"
-        "integrations.script-processes-new-items"
+        "media-wishlist:requirements.status.mark"
+        "media-wishlist:requirements.integrations.script-processes-new-items"
       ]
     )
 
@@ -152,11 +154,11 @@ type Mutation {
     @effect(kind: DESTRUCTIVE)
     @allow(roles: [SCRIPT])
     @spec(
-      performs: ["item.lifecycles.status.transitions.obtain"]
+      performs: ["entities.item.lifecycles.status.transitions.obtain"]
       serves: [
-        "status.mark"
-        "status.obtained-final"
-        "integrations.script-processes-new-items"
+        "media-wishlist:requirements.status.mark"
+        "media-wishlist:requirements.status.obtained-final"
+        "media-wishlist:requirements.integrations.script-processes-new-items"
       ]
     )
 }
@@ -200,27 +202,31 @@ union MarkItemObtainedError = NotFound | AlreadyObtained
 An item with exactly this title is already on the list. Nothing
 changed; the existing item comes with its current status.
 """
-type TitleTaken implements Error @spec(path: "item.identity") {
+type TitleTaken implements Error
+  @spec(path: "entities.item.identity") {
   message: String!
   item: Item!
 }
 
 """The item is obtained, so it can't be marked searching."""
 type SearchingAfterObtained implements Error
-  @spec(path: "item.lifecycles.status.transitions.start-search") {
+  @spec(
+    path: "entities.item.lifecycles.status.transitions.start-search"
+  ) {
   message: String!
 }
 
 """The item is obtained, so it can't be marked obtaining."""
 type ObtainingAfterObtained implements Error
   @spec(
-    path: "item.lifecycles.status.transitions.start-obtaining"
+    path:
+      "entities.item.lifecycles.status.transitions.start-obtaining"
   ) {
   message: String!
 }
 
 """The item is already obtained."""
 type AlreadyObtained implements Error
-  @spec(path: "item.lifecycles.status.transitions.obtain") {
+  @spec(path: "entities.item.lifecycles.status.transitions.obtain") {
   message: String!
 }

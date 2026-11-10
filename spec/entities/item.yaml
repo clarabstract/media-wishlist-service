@@ -1,4 +1,4 @@
-format: https://github.com/clarabstract/spec-service/blob/v0.1/references/entity-spec-format.md
+format: https://github.com/clarabstract/spec-service/blob/v0.2/references/entity-spec-format.md
 entity: item
 description: >
   A movie, show season or game someone wants, saved on the one
@@ -7,12 +7,13 @@ description: >
 synonyms: [wishlist item, entry]
 identity:
   same-when: >
-    Two items are the same when their {title} is exactly the same,
-    character for character, whatever their {kind} or {status}:
-    "Dune (2021)" is one item however many times it is added.
+    Two items are the same when their {properties.title} is exactly
+    the same, character for character, whatever their
+    {properties.kind} or {properties.status}: "Dune (2021)" is one
+    item however many times it is added.
   referred-to-as: >
     By title: "Dune (2021)", "Shogun (2024) S01".
-  serves: [dedupe.unique-name]
+  serves: [media-wishlist:requirements.dedupe.unique-name]
 properties:
   title:
     meaning: >
@@ -31,7 +32,7 @@ properties:
     type: lifecycles.status
 lifecycles:
   status:
-    starts: new
+    starts: states.new
     states:
       new: saved; nobody has started on it yet
       searching: someone is looking for a way to obtain it
@@ -39,24 +40,24 @@ lifecycles:
       obtained: obtained; it stays that way until removed
     transitions:
       start-search:
-        from: [new, searching, obtaining]
-        to: searching
+        from: [states.new, states.searching, states.obtaining]
+        to: states.searching
         serves:
-          - status.mark
-          - integrations.script-processes-new-items
+          - media-wishlist:requirements.status.mark
+          - media-wishlist:requirements.integrations.script-processes-new-items
       start-obtaining:
-        from: [new, searching, obtaining]
-        to: obtaining
+        from: [states.new, states.searching, states.obtaining]
+        to: states.obtaining
         serves:
-          - status.mark
-          - integrations.script-processes-new-items
+          - media-wishlist:requirements.status.mark
+          - media-wishlist:requirements.integrations.script-processes-new-items
       obtain:
-        from: [new, searching, obtaining]
-        to: obtained
+        from: [states.new, states.searching, states.obtaining]
+        to: states.obtained
         serves:
-          - status.mark
-          - integrations.script-processes-new-items
-    final: [obtained]
+          - media-wishlist:requirements.status.mark
+          - media-wishlist:requirements.integrations.script-processes-new-items
+    final: [states.obtained]
     serves:
-      - status.obtained-final
-      - integrations.correct-final-item
+      - media-wishlist:requirements.status.obtained-final
+      - media-wishlist:requirements.integrations.correct-final-item
