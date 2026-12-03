@@ -15,7 +15,7 @@
     "check-siblings": "node scripts/sibling-copies.mjs check",
     "refresh-siblings": "node scripts/sibling-copies.mjs refresh && npm install",
     "contract": "connect-surface-contract --schema spec/framework.graphql --schema spec/schema.graphql --package media_wishlist.v1 --service MediaWishlistService --out contract/media_wishlist.proto && buf generate",
-    "test": "npm run check-siblings && npm run typecheck && node --test --test-global-setup=test/support/global-setup.ts \"test/**/*.test.ts\""
+    "test": "npm run check-siblings && npm run typecheck && node --test --test-concurrency=2 --test-global-setup=test/support/global-setup.ts \"test/**/*.test.ts\""
   },
   "dependencies": {
     "@bufbuild/protobuf": "2.17.0",
