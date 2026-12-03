@@ -28,8 +28,8 @@ export const SERVICE_NAME = 'media-wishlist';
 export const SCOPES = [`${SERVICE_NAME}:read`, `${SERVICE_NAME}:write`];
 /** jwt-tenant-auth refuses a token whose exp is more than this many seconds ahead (MAX_EXPIRY_AHEAD_S). */
 export const MAX_LIFETIME_S = 24 * 60 * 60;
-/** A lifetime within this much of the maximum is refused while the service's clock is behind Auth0's. */
-export const CLOCK_MARGIN_S = 300;
+/** jwt-tenant-auth adds this much to the maximum (EXPIRY_CLOCK_TOLERANCE_S), so a service whose clock is behind the issuer's by up to this much still accepts a token of exactly the maximum. */
+export const CLOCK_TOLERANCE_S = 300;
 /** The signature algorithms jwt-tenant-auth accepts. */
 export const ALLOWED_ALGORITHMS = ['RS256', 'PS256', 'ES256', 'EdDSA', 'Ed25519'];
 export const CONNECT_ITEMS_PATH = '/media_wishlist.v1.MediaWishlistService/Items';
@@ -110,7 +110,7 @@ function checkEnvelope(label, header, payload, expected) {
     out.push(result('fail', `${label}: expiry`, 'no numeric exp'));
   } else if (exp <= expected.now) {
     out.push(result('fail', `${label}: expiry`, `expired ${formatSeconds(expected.now - exp)} ago; get a fresh token`));
-  } else if (exp > expected.now + MAX_LIFETIME_S) {
+  } else if (exp > expected.now + MAX_LIFETIME_S + CLOCK_TOLERANCE_S) {
     out.push(result('fail', `${label}: expiry`, `exp is ${formatSeconds(exp - expected.now)} ahead; the service refuses more than ${formatSeconds(MAX_LIFETIME_S)}`));
   } else {
     out.push(result('pass', `${label}: expires in ${formatSeconds(exp - expected.now)}`));
@@ -120,14 +120,14 @@ function checkEnvelope(label, header, payload, expected) {
   if (typeof exp === 'number' && typeof iat === 'number') {
     const lifetime = exp - iat;
     out.push(result('info', `${label}: lifetime (exp - iat) ${formatSeconds(lifetime)}`));
-    if (lifetime > MAX_LIFETIME_S) {
-      out.push(result('fail', `${label}: lifetime`, `over ${formatSeconds(MAX_LIFETIME_S)}: the service refuses it. Lower "Maximum Access Token Lifetime" on the API`));
-    } else if (lifetime > MAX_LIFETIME_S - CLOCK_MARGIN_S) {
+    if (lifetime > MAX_LIFETIME_S + CLOCK_TOLERANCE_S) {
+      out.push(result('fail', `${label}: lifetime`, `over ${formatSeconds(MAX_LIFETIME_S + CLOCK_TOLERANCE_S)}: the service refuses it. Lower "Maximum Access Token Lifetime" on the API`));
+    } else if (lifetime > MAX_LIFETIME_S) {
       out.push(
         result(
           'warn',
           `${label}: lifetime`,
-          `within ${CLOCK_MARGIN_S} s of the service's ${MAX_LIFETIME_S} s limit, which has no clock tolerance: if the service's clock is behind Auth0's, a fresh token is refused until the clocks agree. Consider ${MAX_LIFETIME_S - CLOCK_MARGIN_S} s`,
+          `over the service's ${MAX_LIFETIME_S} s: it uses up the service's ${CLOCK_TOLERANCE_S} s clock tolerance, and a token over ${MAX_LIFETIME_S + CLOCK_TOLERANCE_S} s is refused. Consider ${MAX_LIFETIME_S} s or less`,
         ),
       );
     }

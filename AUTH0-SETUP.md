@@ -22,7 +22,7 @@ From [jwt-tenant-auth](../jwt-tenant-auth/README.md) and
 | Signature | RS256 (or PS256, ES256, EdDSA), with a `kid`. HS256 is refused |
 | `iss` | exactly `AUTH_ISSUER`, such as `https://YOUR-TENANT.eu.auth0.com/` (with the trailing slash) |
 | `aud` | `<PUBLIC_BASE_URL>/mcp`, or a list containing it |
-| `exp` | in the future, and **at most 86,400 s (24 h) ahead, with no clock tolerance** |
+| `exp` | in the future, and **at most 86,400 s (24 h) plus 300 s of clock tolerance ahead** |
 | `scope` | `media-wishlist:read` (to list) and `media-wishlist:write` (for every change) |
 | `<namespace>user_id` | the internal user ID, 26 lowercase Crockford base32 characters |
 | `<namespace>tenants` | `{ "<household id>": ["CHAT"] }` for the owner, `["SCRIPT"]` for the script |
@@ -336,14 +336,13 @@ when done.
 **Lifetime.** Auth0's default **Maximum Access Token Lifetime** for an API
 is 86,400 s (24 h); the most it allows is 2,592,000 s (30 days)
 ([Update access token lifetime](https://auth0.com/docs/secure/tokens/access-tokens/update-access-token-lifetime)).
-The service refuses a token whose `exp` is more than 86,400 s ahead of its
-own clock, with no clock tolerance
-(`jwt-tenant-auth/src/token-check.ts:155`). So with the default, if the
-service's clock is even a second behind Auth0's, a fresh token is refused
-until the clocks catch up (a second or two for a well-synced server; longer
-if it drifts). **Recommendation: set it to 86100** (23 h 55 min), five
-minutes inside the limit. Check (a) and (b) warn about anything within five
-minutes of 24 h and fail anything over it. Applications > APIs >
+The service refuses a token whose `exp` is more than 86,400 s plus a
+300 s clock tolerance ahead of its own clock
+(`EXPIRY_CLOCK_TOLERANCE_S` in `jwt-tenant-auth`). So the default 24 hours
+works as long as the service's clock is within five minutes of Auth0's,
+which any server running time sync is. Setting it to **86100** (23 h 55 min)
+is harmless and adds more margin, but is not needed. Check (a) and (b) warn
+about a lifetime over 24 h and fail anything over 24 h 5 min. Applications > APIs >
 `media-wishlist` > Settings > **Maximum Access Token Lifetime**; keep
 **Implicit/Hybrid Flow Access Token Lifetime** at or below it.
 

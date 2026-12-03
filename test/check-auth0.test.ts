@@ -142,14 +142,20 @@ describe('checkMemberToken', () => {
     assert.deepEqual(failures(checkMemberToken('t', decodeJwt(fakeToken(member(OWNER, 'CHAT', { aud: AUDIENCE }))), 'CHAT', EXPECTED)), []);
   });
 
-  it('fails an expired token and a lifetime over a day', () => {
+  it('fails an expired token and a lifetime over a day and five minutes', () => {
     assert.deepEqual(failures(checkMemberToken('t', decodeJwt(fakeToken(member(OWNER, 'CHAT', { iat: NOW - 7200, exp: NOW - 1 }))), 'CHAT', EXPECTED)), ['t: expiry']);
     const long = member(OWNER, 'CHAT', { iat: NOW, exp: NOW + 2 * MAX_LIFETIME_S });
     assert.deepEqual(failures(checkMemberToken('t', decodeJwt(fakeToken(long)), 'CHAT', EXPECTED)), ['t: expiry', 't: lifetime']);
   });
 
-  it("warns about Auth0's default 24-hour lifetime, which leaves no room for clock skew", () => {
+  it("accepts Auth0's default 24-hour lifetime without a warning", () => {
     const results = checkMemberToken('t', decodeJwt(fakeToken(member(OWNER, 'CHAT', { iat: NOW, exp: NOW + MAX_LIFETIME_S }))), 'CHAT', EXPECTED);
+    assert.deepEqual(failures(results), []);
+    assert.deepEqual(statusOf(results, /^t: lifetime$/), []);
+  });
+
+  it('warns about a lifetime that uses up the clock tolerance', () => {
+    const results = checkMemberToken('t', decodeJwt(fakeToken(member(OWNER, 'CHAT', { iat: NOW, exp: NOW + MAX_LIFETIME_S + 100 }))), 'CHAT', EXPECTED);
     assert.deepEqual(failures(results), []);
     assert.deepEqual(statusOf(results, /^t: lifetime$/), ['warn']);
   });
