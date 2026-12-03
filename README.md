@@ -233,6 +233,17 @@ npm doesn't refresh a copy when only its files change: after rebuilding any
 runtime package, run `npm run refresh-siblings`. `npm test` refuses to run
 against stale copies.
 
+## Setting up Auth0
+
+[AUTH0-SETUP.md](AUTH0-SETUP.md) is the dashboard checklist, in order:
+the API, the owner's login and sign-in from claude.ai and Claude Code, the
+script's machine-to-machine credential, the two Actions, the token lifetime
+and the machine token limit. `npm run check-auth0`
+([scripts/check-auth0.mjs](scripts/check-auth0.mjs)) then checks the real
+tokens and, with `SERVICE_URL`, that the running service accepts the owner's
+and the script's and refuses a stranger's. It takes its inputs from
+environment variables and never prints a token or secret.
+
 ## Not done, not verified
 
 - **Never run against a real Auth0 tenant.** Tokens in the tests come from

@@ -12,6 +12,7 @@
     "start": "node src/main.ts",
     "migrate": "node src/migrate.ts",
     "typecheck": "tsc -p tsconfig.json",
+    "check-auth0": "node scripts/check-auth0.mjs",
     "check-siblings": "node scripts/sibling-copies.mjs check",
     "refresh-siblings": "node scripts/sibling-copies.mjs refresh && npm install",
     "contract": "connect-surface-contract --schema spec/framework.graphql --schema spec/schema.graphql --package media_wishlist.v1 --service MediaWishlistService --out contract/media_wishlist.proto && buf generate",
