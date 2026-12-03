@@ -1,0 +1,292 @@
+{
+  "version": "1.0.0",
+  "messages": {
+    "AddItemRequest": {
+      "fields": {
+        "title": 1,
+        "kind": 2,
+        "idempotency_key": 3
+      }
+    },
+    "AddItemResponse": {
+      "fields": {
+        "add_item": 1
+      }
+    },
+    "AddItemResponse.AddItem": {
+      "fields": {
+        "item": 1
+      }
+    },
+    "AddItemResponse.AddItem.Item": {
+      "fields": {
+        "id": 1,
+        "title": 2,
+        "kind": 3,
+        "status": 4
+      }
+    },
+    "AlreadyObtainedRequest": {
+      "fields": {}
+    },
+    "AlreadyObtainedResponse": {
+      "fields": {
+        "declared_error": 1
+      }
+    },
+    "AlreadyObtainedResponse.DeclaredError": {
+      "fields": {
+        "message": 1
+      }
+    },
+    "ItemsRequest": {
+      "fields": {
+        "statuses": 1,
+        "first": 2,
+        "after": 3
+      }
+    },
+    "ItemsResponse": {
+      "fields": {
+        "items": 1
+      }
+    },
+    "ItemsResponse.Items": {
+      "fields": {
+        "items": 1,
+        "next": 2
+      }
+    },
+    "ItemsResponse.Items.Items": {
+      "fields": {
+        "id": 1,
+        "title": 2,
+        "kind": 3,
+        "status": 4
+      }
+    },
+    "MarkItemObtainedRequest": {
+      "fields": {
+        "id": 1,
+        "idempotency_key": 2
+      }
+    },
+    "MarkItemObtainedResponse": {
+      "fields": {
+        "mark_item_obtained": 1
+      }
+    },
+    "MarkItemObtainedResponse.MarkItemObtained": {
+      "fields": {
+        "item": 1
+      }
+    },
+    "MarkItemObtainedResponse.MarkItemObtained.Item": {
+      "fields": {
+        "id": 1,
+        "title": 2,
+        "kind": 3,
+        "status": 4
+      }
+    },
+    "MarkItemObtainingRequest": {
+      "fields": {
+        "id": 1
+      }
+    },
+    "MarkItemObtainingResponse": {
+      "fields": {
+        "mark_item_obtaining": 1
+      }
+    },
+    "MarkItemObtainingResponse.MarkItemObtaining": {
+      "fields": {
+        "item": 1
+      }
+    },
+    "MarkItemObtainingResponse.MarkItemObtaining.Item": {
+      "fields": {
+        "id": 1,
+        "title": 2,
+        "kind": 3,
+        "status": 4
+      }
+    },
+    "MarkItemSearchingRequest": {
+      "fields": {
+        "id": 1
+      }
+    },
+    "MarkItemSearchingResponse": {
+      "fields": {
+        "mark_item_searching": 1
+      }
+    },
+    "MarkItemSearchingResponse.MarkItemSearching": {
+      "fields": {
+        "item": 1
+      }
+    },
+    "MarkItemSearchingResponse.MarkItemSearching.Item": {
+      "fields": {
+        "id": 1,
+        "title": 2,
+        "kind": 3,
+        "status": 4
+      }
+    },
+    "NotFoundRequest": {
+      "fields": {}
+    },
+    "NotFoundResponse": {
+      "fields": {
+        "declared_error": 1
+      }
+    },
+    "NotFoundResponse.DeclaredError": {
+      "fields": {
+        "message": 1
+      }
+    },
+    "ObtainingAfterObtainedRequest": {
+      "fields": {}
+    },
+    "ObtainingAfterObtainedResponse": {
+      "fields": {
+        "declared_error": 1
+      }
+    },
+    "ObtainingAfterObtainedResponse.DeclaredError": {
+      "fields": {
+        "message": 1
+      }
+    },
+    "RemoveItemRequest": {
+      "fields": {
+        "id": 1,
+        "idempotency_key": 2
+      }
+    },
+    "RemoveItemResponse": {
+      "fields": {
+        "remove_item": 1
+      }
+    },
+    "RemoveItemResponse.RemoveItem": {
+      "fields": {
+        "id": 1
+      }
+    },
+    "SearchingAfterObtainedRequest": {
+      "fields": {}
+    },
+    "SearchingAfterObtainedResponse": {
+      "fields": {
+        "declared_error": 1
+      }
+    },
+    "SearchingAfterObtainedResponse.DeclaredError": {
+      "fields": {
+        "message": 1
+      }
+    },
+    "TitleTakenRequest": {
+      "fields": {}
+    },
+    "TitleTakenResponse": {
+      "fields": {
+        "declared_error": 1
+      }
+    },
+    "TitleTakenResponse.DeclaredError": {
+      "fields": {
+        "message": 1,
+        "item": 2
+      }
+    },
+    "TitleTakenResponse.DeclaredError.Item": {
+      "fields": {
+        "id": 1,
+        "title": 2,
+        "kind": 3,
+        "status": 4
+      }
+    }
+  },
+  "enums": {
+    "ItemKind": {
+      "fields": {
+        "ITEM_KIND_MOVIE": 1,
+        "ITEM_KIND_SHOW": 2,
+        "ITEM_KIND_GAME": 3
+      }
+    },
+    "ItemStatus": {
+      "fields": {
+        "ITEM_STATUS_NEW": 1,
+        "ITEM_STATUS_SEARCHING": 2,
+        "ITEM_STATUS_OBTAINING": 3,
+        "ITEM_STATUS_OBTAINED": 4
+      }
+    }
+  },
+  "responses": {
+    "AddItemResponse": {
+      "fields": {
+        "item": 1
+      }
+    },
+    "AlreadyObtained": {
+      "fields": {
+        "message": 1
+      }
+    },
+    "ItemsResponse": {
+      "fields": {
+        "items": 1,
+        "next": 2
+      }
+    },
+    "MarkItemObtainedResponse": {
+      "fields": {
+        "item": 1
+      }
+    },
+    "MarkItemObtainingResponse": {
+      "fields": {
+        "item": 1
+      }
+    },
+    "MarkItemSearchingResponse": {
+      "fields": {
+        "item": 1
+      }
+    },
+    "NotFound": {
+      "fields": {
+        "message": 1
+      }
+    },
+    "ObtainingAfterObtained": {
+      "fields": {
+        "message": 1
+      }
+    },
+    "RemoveItemResponse": {
+      "fields": {
+        "id": 1
+      }
+    },
+    "SearchingAfterObtained": {
+      "fields": {
+        "message": 1
+      }
+    },
+    "TitleTaken": {
+      "fields": {
+        "message": 1,
+        "item": 2
+      }
+    }
+  }
+}

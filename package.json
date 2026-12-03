@@ -1,0 +1,48 @@
+{
+  "name": "media-wishlist-service",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Keeps one household's wishlist of movies, show seasons and games: MCP for the owner's chat, Connect for the script that obtains items, on the framework runtime",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "migrate": "node src/migrate.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "check-siblings": "node scripts/sibling-copies.mjs check",
+    "refresh-siblings": "node scripts/sibling-copies.mjs refresh && npm install",
+    "contract": "connect-surface-contract --schema spec/framework.graphql --schema spec/schema.graphql --package media_wishlist.v1 --service MediaWishlistService --out contract/media_wishlist.proto && buf generate",
+    "test": "npm run check-siblings && npm run typecheck && node --test --test-global-setup=test/support/global-setup.ts \"test/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "2.17.0",
+    "connect-surface": "file:../connect-surface",
+    "graphql": "16.15.0",
+    "graphql-command-runner": "file:../graphql-command-runner",
+    "graphql-input-json-schema": "file:../graphql-input-json-schema",
+    "graphql-surface": "file:../graphql-surface",
+    "jsonrpc-surface": "file:../jsonrpc-surface",
+    "jwt-tenant-auth": "file:../jwt-tenant-auth",
+    "mcp-tools-surface": "file:../mcp-tools-surface",
+    "node-http-refusal": "file:../node-http-refusal",
+    "pg-tenant-guard": "file:../pg-tenant-guard",
+    "postgres": "4.1.1",
+    "rest-surface": "file:../rest-surface",
+    "service-surfaces-host": "file:../service-surfaces-host"
+  },
+  "devDependencies": {
+    "@bufbuild/buf": "1.75.0",
+    "@bufbuild/protoc-gen-es": "2.17.0",
+    "@connectrpc/connect": "2.3.0",
+    "@connectrpc/connect-node": "2.3.0",
+    "@embedded-postgres/windows-x64": "18.7.0-beta.19",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@types/node": "22.20.7",
+    "@wundergraph/protographic": "0.25.0",
+    "embedded-postgres": "18.7.0-beta.19",
+    "typescript": "6.0.3"
+  }
+}

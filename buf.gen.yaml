@@ -1,0 +1,7 @@
+version: v2
+inputs:
+  - directory: contract
+plugins:
+  - local: protoc-gen-es
+    out: src/gen
+    opt: target=js+dts
