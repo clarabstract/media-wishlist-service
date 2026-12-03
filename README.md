@@ -74,11 +74,17 @@ From `spec/schema.graphql` and `spec/entities/item.yaml`:
   `NotFound`.
 - `items` lists every item when no statuses are given, only the items in
   the statuses asked for otherwise, and nothing for an empty list. It pages
-  in the order items were added: `first` items (50 by default, at most 100),
-  then pass `next` as `after`; `next` is absent on the last page.
+  roughly in the order items were added: `first` items (50 by default, at
+  most 100), then pass `next` as `after`; `next` is absent on the last page.
+  An item added while a script is partway through a pass may only appear in
+  the next pass, because an ID is made when the handler runs, not when it
+  commits.
 - Choices the spec left open (in [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md)): an
-  empty title and one over 500 characters are refused as bad input; a page
-  size under 1 and a cursor the service didn't give are bad input.
+  empty title, one over 500 characters and one that isn't well-formed
+  Unicode (an unpaired surrogate) are refused as bad input; so are a page
+  size under 1 and a malformed cursor. Any well-formed ID is accepted as a
+  cursor and only sets a position in the caller's own household's list;
+  another household's data can't be reached with it.
 
 ## Settings
 

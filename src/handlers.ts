@@ -35,6 +35,7 @@ const notFound = () => declaredError('NotFound', { message: 'No item has this ID
  */
 function checkTitle(title: string): void {
   if (title.length === 0) throw badInput('A title is required.');
+  if (!title.isWellFormed()) throw badInput('A title must be well-formed Unicode text (no unpaired surrogates).');
   if ([...title].length > MAX_TITLE_LENGTH) throw badInput(`A title can be at most ${MAX_TITLE_LENGTH} characters.`);
 }
 
@@ -62,7 +63,7 @@ const addItem: Handler<{ title: string; kind: string }> = async ({ tx, args }) =
 };
 
 /**
- * Pages in creation order (IDs are UUIDv7). The cursor is the wire-form ID
+ * Pages roughly in creation order (IDs are UUIDv7, made when the handler runs, not at commit). The cursor is the wire-form ID
  * of the last item on the page before. No statuses means every item; an
  * empty list asks for no status, so it lists nothing.
  */
@@ -73,7 +74,7 @@ const items: Handler<{ statuses?: string[] | null; first?: number | null; after?
   let after: string | null = null;
   if (args.after != null) {
     after = decodeId(args.after) ?? null;
-    if (after === null) throw badInput('after must be a cursor this service gave as next.');
+    if (after === null) throw badInput('after must be a cursor, as given in next.');
   }
   const statuses = args.statuses?.map((s) => s.toLowerCase()) ?? null;
   if (statuses !== null && statuses.length === 0) return { items: [], next: null };

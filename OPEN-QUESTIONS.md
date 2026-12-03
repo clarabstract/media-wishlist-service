@@ -35,7 +35,9 @@ reviewed.
 4. **Page sizes.** `first: Int` (`spec/schema.graphql:65`) has no
    default or maximum. *Done instead:* 50 by default, at most 100 a
    page (a larger `first` gives 100 and a `next`), and `first` under 1
-   is bad input. A cursor the service didn't give is bad input.
+   is bad input. Only a malformed cursor is bad input; any well-formed ID
+   is accepted and only sets a position in the caller's own household's
+   list (another household's data can't be reached).
 
 5. **`markItemObtained` takes an idempotency key; the other two marks
    don't.** It is `@effect(kind: DESTRUCTIVE)` without `idempotent: true`

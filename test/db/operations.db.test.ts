@@ -126,8 +126,20 @@ describe('the owner adds, lists and removes items from chat (MCP)', () => {
     }
     const listed = await chat.all();
     for (const title of titles) assert.equal(listed.filter((i) => i.title === title).length, 1);
-    const [count] = await service.superuser`select count(*)::int as n from item`;
-    assert.ok(count!.n > 0, 'the table is still there');
+  });
+
+  it('refuses a title with an unpaired surrogate as bad input, saving nothing, over MCP and Connect', async () => {
+    const script = service.connect(await service.chatToken());
+    for (const title of ['Lone high \ud800 (2009)', 'Lone low \udc00 (2009)', 'Ends high \ud83c']) {
+      const result = await chat.call('addItem', { title, kind: 'MOVIE' });
+      assert.equal(result.isError, true, 'MCP');
+      assert.match((result.content as { text: string }[])[0]!.text, /well-formed/);
+      const error = await refusal(script.addItem({ title, kind: ItemKind.MOVIE }));
+      assert.equal(error.code, Code.InvalidArgument, 'Connect');
+      assert.match(error.message, /invalid UTF8|well-formed/); // the Connect JSON decoder refuses it before the handler runs
+    }
+    const [row] = await service.superuser`select count(*)::int as n from item where title like '%Lone%' or title like 'Ends high%'`;
+    assert.equal(row!.n, 0);
   });
 
   it('refuses an empty title and one over the length limit as bad input, saving nothing', async () => {
