@@ -90,6 +90,31 @@ describe('npm start', () => {
     assert.match(output, /can't start: TenantWallError/, 'the table owner is not allowed as the service login');
   });
 
+  it('refuses to start when the service login runs transactions above read committed', async () => {
+    const su = db.connect(ROLES.superuser, { max: 1 });
+    await su.unsafe(`alter role ${ROLES.service} set default_transaction_isolation = 'repeatable read'`);
+    try {
+      const { code, output } = await startMain(environment);
+      assert.equal(code, 1, output);
+      assert.match(output, /isolation level "repeatable read", but the service needs "read committed"/);
+    } finally {
+      await su.unsafe(`alter role ${ROLES.service} reset default_transaction_isolation`);
+    }
+  });
+
+  it('refuses to start when the database is not UTF8', async () => {
+    const su = db.connect(ROLES.superuser, { max: 1 });
+    const ascii = `${db.name}_ascii`;
+    await su.unsafe(`create database ${ascii} owner ${ROLES.owner} encoding 'SQL_ASCII' template template0`);
+    try {
+      const { code, output } = await startMain({ ...environment, DATABASE_URL: db.url(ROLES.service).replace(`/${db.name}`, `/${ascii}`) });
+      assert.equal(code, 1, output);
+      assert.match(output, /encoding is "SQL_ASCII", but the service needs "UTF8"/);
+    } finally {
+      await su.unsafe(`drop database if exists ${ascii} with (force)`);
+    }
+  });
+
   it('listens on PORT and serves MCP and Connect only, refusing a caller without a token', async () => {
     const { child, listening, output } = await startMain(environment);
     try {

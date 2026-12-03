@@ -116,8 +116,16 @@ As a superuser (names are examples; pick your own passwords):
 ```sql
 CREATE ROLE wishlist_owner LOGIN PASSWORD '...' NOSUPERUSER NOBYPASSRLS;
 CREATE ROLE wishlist_service LOGIN PASSWORD '...' NOSUPERUSER NOBYPASSRLS;
-CREATE DATABASE wishlist OWNER wishlist_owner;
+CREATE DATABASE wishlist OWNER wishlist_owner ENCODING 'UTF8' TEMPLATE template0;
 ```
+
+The service also checks at startup that the database is `UTF8` (titles are
+compared character for character) and that its login's transactions run at
+`read committed` (the default), and refuses to start otherwise. `addItem`
+depends on the second: an add that loses a race waits for the winner, then
+reads again and answers `TitleTaken`; at `repeatable read` or `serializable`
+it would fail with a serialization error instead. So don't set
+`default_transaction_isolation` on the login or the database.
 
 Don't make `wishlist_service` a member of `wishlist_owner`, and don't give
 it `ALL` on the tables or any `app.*` setting by `ALTER ROLE` or

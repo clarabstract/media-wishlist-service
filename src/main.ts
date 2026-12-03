@@ -1,5 +1,6 @@
 // Starts the service from environment variables: `npm start`.
 import { startService } from 'service-surfaces-host';
+import { checkDatabase } from './database-check.ts';
 import { ConfigError, configFromEnvironment, serviceSettings } from './settings.ts';
 
 function fail(message: string): never {
@@ -17,6 +18,7 @@ try {
 
 let service;
 try {
+  await checkDatabase(config.databaseUrl);
   service = await startService(serviceSettings(config));
 } catch (error) {
   // The runtime's refusals (settings, token check, schema and handlers, the
